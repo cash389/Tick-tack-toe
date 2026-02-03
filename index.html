@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Tic Tac Toe vs AI</title>
+
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: #111;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    touch-action: manipulation;
+  }
+
+  .game {
+    text-align: center;
+    transform-origin: center center;
+  }
+
+  h1 {
+    margin-bottom: 10px;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 90px);
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .cell {
+    width: 90px;
+    height: 90px;
+    background: #1e1e1e;
+    font-size: 2.5rem;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .status {
+    margin: 15px 0;
+    font-size: 1.1rem;
+  }
+
+  button {
+    margin: 5px;
+    padding: 10px 18px;
+    font-size: 1rem;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+  }
+</style>
+</head>
+
+<body>
+<div class="game" id="game">
+  <h1>Tic Tac Toe</h1>
+  <div class="board" id="board"></div>
+  <div class="status" id="status">Your turn</div>
+
+  <button onclick="resetGame()">Restart</button>
+  <br>
+  <button onclick="zoomIn()">+</button>
+  <button onclick="zoomOut()">−</button>
+</div>
+
+<script>
+  const board = document.getElementById("board");
+  const statusText = document.getElementById("status");
+  const game = document.getElementById("game");
+
+  let cells = Array(9).fill("");
+  let active = true;
+  let scale = 1;
+
+  const PLAYER = "X";
+  const AI = "O";
+
+  const wins = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  function start() {
+    board.innerHTML = "";
+    cells.fill("");
+    active = true;
+    statusText.textContent = "Your turn";
+
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.onclick = () => move(i);
+      board.appendChild(cell);
+    }
+  }
+
+  function move(i) {
+    if (!active || cells[i]) return;
+    play(i, PLAYER);
+
+    if (check(PLAYER)) return end("You win 🎉");
+    if (draw()) return end("Draw 🤝");
+
+    statusText.textContent = "AI thinking...";
+    setTimeout(aiMove, 400);
+  }
+
+  function aiMove() {
+    const i = bestMove();
+    play(i, AI);
+
+    if (check(AI)) return end("AI wins 🤖");
+    if (draw()) return end("Draw 🤝");
+
+    statusText.textContent = "Your turn";
+  }
+
+  function play(i, p) {
+    cells[i] = p;
+    board.children[i].textContent = p;
+  }
+
+  function check(p) {
+    return wins.some(w => w.every(i => cells[i] === p));
+  }
+
+  function draw() {
+    return cells.every(c => c);
+  }
+
+  function end(msg) {
+    statusText.textContent = msg;
+    active = false;
+  }
+
+  function bestMove() {
+    for (let i=0;i<9;i++) {
+      if (!cells[i]) {
+        cells[i]=AI; if (check(AI)) return cells[i]="", i;
+        cells[i]="";
+      }
+    }
+    for (let i=0;i<9;i++) {
+      if (!cells[i]) {
+        cells[i]=PLAYER; if (check(PLAYER)) return cells[i]="", i;
+        cells[i]="";
+      }
+    }
+    if (!cells[4]) return 4;
+    const e = cells.map((v,i)=>v?null:i).filter(v=>v!==null);
+    return e[Math.floor(Math.random()*e.length)];
+  }
+
+  function zoomIn() {
+    scale += 0.1;
+    game.style.transform = `scale(${scale})`;
+  }
+
+  function zoomOut() {
+    scale = Math.max(0.6, scale - 0.1);
+    game.style.transform = `scale(${scale})`;
+  }
+
+  function resetGame() {
+    start();
+  }
+
+  start();
+</script>
+</body>
+</html>
